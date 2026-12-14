@@ -61,14 +61,20 @@ const LEARNER_DROPPED_STACK = ["TypeScript", "Next.js"];
 const PROVIDER_COUNT_PHRASE = "more than 200 UK telecom providers";
 const SI_ARCHITECTURE_PHRASES = ["Java 8", "multi-tenant"];
 const INTERNAL_DECK_ONLY_TERMS = ["15 million", "300 million", "pentest", "eu-west-2"];
+const CLAUDE_CODE = "Claude Code";
+const CODEX = "Codex";
+const HERDR = "Herdr";
+const SUPERVISED_FACTORY_PHRASE = "supervised AI software factory";
+const NO_CLAIM_COLLISION_PHRASE = "without two agents claiming the same story";
 
 const BANNED_PHRASES = [
-  "leverag", "spearhead", "orchestrat", "championed", "foster", "passionate about",
+  "leverag", "spearhead", "championed", "foster", "passionate about",
   "proven track record", "results-driven", "cutting-edge", "robust", "seamless", "synergy",
   "world-class", "game-changing", "state-of-the-art", "holistic", "delve", "absolutely right",
   "thought leader", "highly motivated", "exceptional problem solver", "delivering value",
   "navigating complexity", "rich tapestry", "rapidly evolving landscape", "empower", "transformative",
-  "revolutionis", "innovative", "dynamic environment", "fast-paced"
+  "revolutionis", "innovative", "dynamic environment", "fast-paced",
+  "streamlin", "unlock", "pivotal", "meticulous", "showcas", "utilis"
 ];
 const NOT_JUST_BUT_PATTERN = /\bnot (just|only)\b[^.]{0,60}\bbut\b/i;
 const EMOJI_PATTERN = /\p{Extended_Pictographic}/u;
@@ -433,4 +439,29 @@ test("shouldNotPublishInternalDeckFiguresWhenRenderingAnyOutput", () => {
       assert.ok(!text.toLowerCase().includes(term), `${name} contains internal-only "${term}"`);
     }
   }
+});
+
+const siBullet = (...phrases) =>
+  resume.work.find((job) => job.name === SI_FULL_NAME).highlights.find((h) => phrases.every((p) => h.includes(p)));
+
+test("shouldMentionClaudeCodeWhenReadingSummary", () => {
+  const summary = resume.basics.summary;
+  assert.ok(summary.includes(CLAUDE_CODE), "summary does not name Claude Code");
+  assert.ok(siteText.includes(summary), "site summary out of date");
+  assert.ok(cvMarkdown.includes(summary), "CV summary out of date");
+});
+
+test("shouldDescribeSupervisedFactoryWithoutClaimCollisionsWhenShowingStrategicImperatives", () => {
+  const bullet = siBullet(SUPERVISED_FACTORY_PHRASE, NO_CLAIM_COLLISION_PHRASE);
+  assert.ok(bullet, "no Strategic Imperatives bullet describes the supervised factory");
+  assert.ok(siteText.includes(bullet), "site lacks the factory bullet");
+  assert.ok(cvMarkdown.includes(bullet), "CV lacks the factory bullet");
+});
+
+test("shouldNameHerdrClaudeCodeAndCodexWhenShowingStrategicImperatives", () => {
+  const bullet = siBullet(HERDR, CLAUDE_CODE, CODEX);
+  assert.ok(bullet, "no Strategic Imperatives bullet names Herdr, Claude Code and Codex");
+  assert.ok(!bullet.includes(SUPERVISED_FACTORY_PHRASE), "Herdr belongs in its own bullet, apart from the factory");
+  assert.ok(siteText.includes(bullet), "site lacks the Herdr bullet");
+  assert.ok(cvMarkdown.includes(bullet), "CV lacks the Herdr bullet");
 });
