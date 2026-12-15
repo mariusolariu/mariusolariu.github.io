@@ -10,7 +10,7 @@
     "cv": "npm run build && node scripts/make-cv-files.mjs"
   },
   "devDependencies": {
-    "html-validate": "^9.5.0",
+    "html-validate": "^11.28.0",
     "jsdom": "^29.1.1",
     "node-html-parser": "^7.0.1"
   }
